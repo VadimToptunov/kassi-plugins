@@ -47,6 +47,19 @@ class ChecksumsTest {
     }
 
     @Test
+    fun `Spanish DNI and NIE (mod-23 control letter, published sequence)`() {
+        // External anchor: the published control-letter sequence "TRWAGMYFPDXBNJZSQVHLCKE".
+        // 12345678 mod 23 = 14 → 'Z' (the ubiquitous worked DNI example); index 0 → 'T'.
+        assertTrue(Checksums.isValidSpanishDni("12345678Z"))
+        assertFalse(Checksums.isValidSpanishDni("12345678A")) // any other letter is wrong
+        assertFalse(Checksums.isValidSpanishDni("1234567Z"))  // wrong length
+        // NIE reuses the same table after mapping X→0 / Y→1 / Z→2: X0000000 → number 0 → 'T'.
+        assertTrue(Checksums.isValidSpanishNie("X0000000T"))
+        assertFalse(Checksums.isValidSpanishNie("X0000000A"))
+        assertFalse(Checksums.isValidSpanishNie("A0000000T")) // bad prefix
+    }
+
+    @Test
     fun `CUSIP reference (published securities)`() {
         // External anchor: Wikipedia's worked CUSIP list — Apple 037833100, Microsoft 594918104,
         // Cisco 17275R102 (letter in the base).

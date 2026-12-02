@@ -111,6 +111,16 @@ object DataInspector {
             results["GB NINo — format"] = NationalIdGenerator.isValidNino(compact)
         }
 
+        // Spanish DNI — 8 digits + a mod-23 control letter (shares the 8-digit+letter shape with CY VAT).
+        if (compact.length == 9 && compact.take(8).all { it in '0'..'9' } && compact[8] in 'A'..'Z') {
+            results["ES DNI — control letter (mod-23)"] = Checksums.isValidSpanishDni(compact)
+        }
+
+        // Spanish NIE — X/Y/Z + 7 digits + a mod-23 control letter.
+        if (compact.length == 9 && compact[0] in "XYZ" && compact.substring(1, 8).all { it in '0'..'9' } && compact[8] in 'A'..'Z') {
+            results["ES NIE — control letter (mod-23)"] = Checksums.isValidSpanishNie(compact)
+        }
+
         // ISIN — 2-letter country + 9-char NSIN + a check digit.
         if (compact.length == 12 && compact[0].isLetter() && compact[1].isLetter() && compact.last().isDigit()) {
             results["ISIN — ISO 6166 (Luhn)"] = Checksums.isValidIsin(compact)
