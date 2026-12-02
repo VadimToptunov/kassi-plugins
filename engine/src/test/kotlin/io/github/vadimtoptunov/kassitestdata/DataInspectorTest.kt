@@ -38,6 +38,14 @@ class DataInspectorTest {
     }
 
     @Test
+    fun `recognises and validates an ORCID, ignoring hyphens`() {
+        // External anchor: the canonical ORCID example id.
+        assertTrue(passed("0000-0002-1825-0097", "ORCID"))
+        assertTrue(passed("0000-0002-1694-233X", "ORCID")) // 'X' check character
+        assertFalse(passed("0000-0002-1825-0098", "ORCID"))
+    }
+
+    @Test
     fun `validates a US ABA routing number against published routing numbers`() {
         // External anchor: real published Federal Reserve routing numbers (Chase, FRB Boston, Wells Fargo).
         assertTrue(passed("021000021", "ABA routing"))

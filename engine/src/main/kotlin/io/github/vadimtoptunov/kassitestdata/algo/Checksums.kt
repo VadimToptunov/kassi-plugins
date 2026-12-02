@@ -505,4 +505,27 @@ object Checksums {
         if (!bban.all { it in '0'..'9' }) return false
         return spanishBbanControlDigits(bban.substring(0, 8), bban.substring(10, 20)) == bban.substring(8, 10)
     }
+
+    // ---------------------------------------------------------------------
+    // ISO 7064 MOD 11-2 — ORCID researcher id and ISNI (16 chars: 15-digit
+    // base + a check character that is a digit or 'X' for the value 10).
+    // ---------------------------------------------------------------------
+
+    /** ISO 7064 MOD 11-2 check character over a digit base (ORCID/ISNI use a 15-digit base); 10 → 'X'. */
+    fun isoMod11_2CheckChar(digits: String): Char {
+        var total = 0
+        for (c in digits) total = ((total + (c - '0')) * 2) % 11
+        val check = (12 - total) % 11
+        return if (check == 10) 'X' else ('0' + check)
+    }
+
+    /** Validate a 16-character ORCID / ISNI (hyphens/spaces ignored): 15 digits + MOD 11-2 check (digit or 'X'). */
+    fun isValidOrcidIsni(value: String): Boolean {
+        val s = value.replace("-", "").replace(" ", "").uppercase()
+        if (s.length != 16) return false
+        if (!s.substring(0, 15).all { it in '0'..'9' }) return false
+        val last = s[15]
+        if (last !in '0'..'9' && last != 'X') return false
+        return isoMod11_2CheckChar(s.substring(0, 15)) == last
+    }
 }

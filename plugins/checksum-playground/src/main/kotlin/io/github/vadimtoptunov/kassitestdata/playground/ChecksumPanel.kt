@@ -118,6 +118,7 @@ class ChecksumPanel : JPanel(BorderLayout()) {
             "UK NHS number" to "9434765919",
             "Routing number (ABA)" to "021000021",
             "ISSN" to "0317-8471",
+            "ORCID" to "0000-0002-1825-0097",
         )
     }
 }

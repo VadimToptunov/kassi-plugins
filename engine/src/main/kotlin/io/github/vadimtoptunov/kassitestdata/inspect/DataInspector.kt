@@ -121,6 +121,13 @@ object DataInspector {
             results["LEI — ISO 17442 (MOD 97-10)"] = Checksums.isValidLei(compact)
         }
 
+        // ORCID / ISNI — 16 chars: 15-digit base + an ISO 7064 MOD 11-2 check (digit or 'X').
+        if (compact.length == 16 && compact.take(15).all { it in '0'..'9' } &&
+            (compact[15] in '0'..'9' || compact[15] == 'X')
+        ) {
+            results["ORCID / ISNI — ISO 7064 MOD 11-2"] = Checksums.isValidOrcidIsni(compact)
+        }
+
         // EAN-13 / GTIN and IMEI — pure-digit product / device identifiers.
         if (digitsOnly && compact.length == 13) {
             results["EAN-13 — product barcode"] = Checksums.isValidEan13(compact)

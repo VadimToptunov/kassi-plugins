@@ -36,6 +36,17 @@ class ChecksumsTest {
     }
 
     @Test
+    fun `ORCID and ISNI (ISO 7064 MOD 11-2, published identifiers)`() {
+        // External anchors: ORCID's own documented example iDs. 0000-0002-1825-0097 is the
+        // canonical ORCID sample; 0000-0002-1694-233X exercises the 'X' (value 10) check path.
+        assertTrue(Checksums.isValidOrcidIsni("0000-0002-1825-0097"))
+        assertTrue(Checksums.isValidOrcidIsni("0000000218250097"))    // same, compact form
+        assertTrue(Checksums.isValidOrcidIsni("0000-0002-1694-233X"))  // check character is 'X'
+        assertFalse(Checksums.isValidOrcidIsni("0000-0002-1825-0098")) // wrong check digit
+        assertFalse(Checksums.isValidOrcidIsni("0000-0002-1825-009"))  // wrong length
+    }
+
+    @Test
     fun `CUSIP reference (published securities)`() {
         // External anchor: Wikipedia's worked CUSIP list — Apple 037833100, Microsoft 594918104,
         // Cisco 17275R102 (letter in the base).
