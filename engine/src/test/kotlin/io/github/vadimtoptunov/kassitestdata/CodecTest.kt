@@ -36,6 +36,20 @@ class CodecTest {
     }
 
     @Test
+    fun `Base32hex matches the RFC 4648 test vectors`() {
+        // External anchor: RFC 4648 section 10 (extended-hex alphabet).
+        assertEquals("", Codec.base32HexEncode(ByteArray(0)))
+        assertEquals("CO======", Codec.base32HexEncode("f".toByteArray()))
+        assertEquals("CPNG====", Codec.base32HexEncode("fo".toByteArray()))
+        assertEquals("CPNMU===", Codec.base32HexEncode("foo".toByteArray()))
+        assertEquals("CPNMUOG=", Codec.base32HexEncode("foob".toByteArray()))
+        assertEquals("CPNMUOJ1", Codec.base32HexEncode("fooba".toByteArray()))
+        assertEquals("CPNMUOJ1E8======", Codec.base32HexEncode("foobar".toByteArray()))
+        assertEquals("foobar", String(Codec.base32HexDecode("CPNMUOJ1E8======")!!))
+        assertNull(Codec.base32HexDecode("WXYZ")) // W-Z are above 'V', not in the extended-hex alphabet
+    }
+
+    @Test
     fun `Base32 matches the RFC 4648 test vectors`() {
         // External anchor: RFC 4648 section 10.
         assertEquals("", Codec.base32Encode(ByteArray(0)))

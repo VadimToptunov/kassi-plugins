@@ -86,9 +86,11 @@ object Codec {
         return if (checksum.contentEquals(doubleSha256(payload).copyOf(4))) payload else null
     }
 
-    // ---- Base32 (RFC 4648) ---------------------------------------------------------------------
+    // ---- Base32 (RFC 4648 §6) and Base32hex (§7) -----------------------------------------------
 
-    fun base32Encode(data: ByteArray): String {
+    private const val BASE32HEX = "0123456789ABCDEFGHIJKLMNOPQRSTUV" // RFC 4648 §7 "Extended Hex"
+
+    private fun base32EncodeWith(alphabet: String, data: ByteArray): String {
         if (data.isEmpty()) return ""
         val sb = StringBuilder()
         var buffer = 0
@@ -97,24 +99,23 @@ object Codec {
             buffer = (buffer shl 8) or (byte.toInt() and 0xff)
             bits += 8
             while (bits >= 5) {
-                sb.append(BASE32[(buffer ushr (bits - 5)) and 0x1f])
+                sb.append(alphabet[(buffer ushr (bits - 5)) and 0x1f])
                 bits -= 5
             }
         }
-        if (bits > 0) sb.append(BASE32[(buffer shl (5 - bits)) and 0x1f])
+        if (bits > 0) sb.append(alphabet[(buffer shl (5 - bits)) and 0x1f])
         while (sb.length % 8 != 0) sb.append('=')
         return sb.toString()
     }
 
-    /** Decode a Base32 (RFC 4648) string, padding optional; null on an out-of-alphabet character. */
-    fun base32Decode(s: String): ByteArray? {
+    private fun base32DecodeWith(alphabet: String, s: String): ByteArray? {
         val clean = s.trimEnd('=').uppercase()
         if (clean.isEmpty()) return ByteArray(0)
         val out = ByteArrayOutputStream()
         var buffer = 0
         var bits = 0
         for (c in clean) {
-            val idx = BASE32.indexOf(c)
+            val idx = alphabet.indexOf(c)
             if (idx < 0) return null
             buffer = (buffer shl 5) or idx
             bits += 5
@@ -125,6 +126,15 @@ object Codec {
         }
         return out.toByteArray()
     }
+
+    fun base32Encode(data: ByteArray): String = base32EncodeWith(BASE32, data)
+
+    /** Decode a Base32 (RFC 4648 §6) string, padding optional; null on an out-of-alphabet character. */
+    fun base32Decode(s: String): ByteArray? = base32DecodeWith(BASE32, s)
+
+    /** Base32hex (RFC 4648 §7): the extended-hex alphabet 0-9 A-V, preserving sort order of the data. */
+    fun base32HexEncode(data: ByteArray): String = base32EncodeWith(BASE32HEX, data)
+    fun base32HexDecode(s: String): ByteArray? = base32DecodeWith(BASE32HEX, s)
 
     // ---- Hex -----------------------------------------------------------------------------------
 
