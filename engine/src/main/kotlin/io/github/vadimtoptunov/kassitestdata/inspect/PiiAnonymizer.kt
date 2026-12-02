@@ -31,6 +31,9 @@ object PiiAnonymizer {
     private val SSN = Regex("""\b\d{3}-\d{2}-\d{4}\b""")
     private val BTC_ADDRESS = Regex("""(?<![A-Za-z0-9])[13][a-km-zA-HJ-NP-Z1-9]{25,34}(?![A-Za-z0-9])""")
     private val ETH_ADDRESS = Regex("""(?<![0-9A-Za-z])0x[0-9a-fA-F]{40}(?![0-9A-Za-z])""")
+    private val IPV4 = Regex(
+        """(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?![\w.])"""
+    )
 
     fun anonymize(text: String): Result {
         val cache = HashMap<String, String>()
@@ -66,6 +69,9 @@ object PiiAnonymizer {
             val rng = seed(orig)
             val hex = buildString { repeat(40) { append("0123456789abcdef"[rng.int(16)]) } }
             "0x" + CryptoChecksums.toEip55(hex) // re-checksum so the replacement is itself valid EIP-55
+        }
+        collect(IPV4) { orig ->
+            "192.0.2.${seed(orig).intInRange(1, 254)}" // RFC 5737 TEST-NET-1, reserved for documentation
         }
 
         // Splice non-overlapping replacements in one pass (earliest start wins; ties keep the longer match).

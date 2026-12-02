@@ -49,6 +49,23 @@ class PiiAnonymizerTest {
     }
 
     @Test
+    fun `masks IPv4 addresses with an RFC 5737 documentation-range replacement`() {
+        val out = PiiAnonymizer.anonymize("client 8.8.8.8 connected, proxy 203.0.113.45")
+        assertEquals(2, out.count)
+        assertFalse(out.text.contains("8.8.8.8"))
+        assertFalse(out.text.contains("203.0.113.45"))
+        // every replacement lands in 192.0.2.0/24 (RFC 5737 TEST-NET-1)
+        Regex("""\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}""").findAll(out.text).forEach {
+            assertTrue(it.value.startsWith("192.0.2."), "replacement must be in TEST-NET-1: ${it.value}")
+        }
+    }
+
+    @Test
+    fun `does not treat a dotted version number as an IPv4 address`() {
+        assertEquals("build v=1.2.3 ok", PiiAnonymizer.anonymize("build v=1.2.3 ok").text)
+    }
+
+    @Test
     fun `is deterministic and coherent — same original maps to the same replacement`() {
         val text = "primary 4111111111111111 and again 4111111111111111"
         val out = PiiAnonymizer.anonymize(text)
