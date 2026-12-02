@@ -66,6 +66,23 @@ class PiiAnonymizerTest {
     }
 
     @Test
+    fun `masks NANP phone numbers with the reserved 555-01xx fictional range`() {
+        val out = PiiAnonymizer.anonymize("call +1 (415) 555-2671 or 212-867-5309 today")
+        assertEquals(2, out.count)
+        assertFalse(out.text.contains("555-2671"))
+        assertFalse(out.text.contains("867-5309"))
+        // both replacements use the 555-0100..0199 fictional block
+        assertEquals(2, Regex("""555-01\d\d""").findAll(out.text).count())
+    }
+
+    @Test
+    fun `does not misread an SSN as a phone number`() {
+        val out = PiiAnonymizer.anonymize("ssn 123-45-6789")
+        assertFalse(out.text.contains("123-45-6789"))
+        assertEquals(1, out.count) // the SSN only — its 3-2-4 shape is not a 3-3-4 phone
+    }
+
+    @Test
     fun `is deterministic and coherent — same original maps to the same replacement`() {
         val text = "primary 4111111111111111 and again 4111111111111111"
         val out = PiiAnonymizer.anonymize(text)

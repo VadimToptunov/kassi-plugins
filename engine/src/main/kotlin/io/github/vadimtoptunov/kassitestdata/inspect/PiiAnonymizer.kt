@@ -34,6 +34,10 @@ object PiiAnonymizer {
     private val IPV4 = Regex(
         """(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?![\w.])"""
     )
+    // North American Numbering Plan: optional +1, area + office each lead with 2-9 (N), then 4 line digits.
+    private val NANP_PHONE = Regex(
+        """(?<![\w+])(?:\+?1[-. ]?)?(?:\([2-9]\d{2}\)|[2-9]\d{2})[-. ]?[2-9]\d{2}[-. ]?\d{4}(?![\w])"""
+    )
 
     fun anonymize(text: String): Result {
         val cache = HashMap<String, String>()
@@ -72,6 +76,11 @@ object PiiAnonymizer {
         }
         collect(IPV4) { orig ->
             "192.0.2.${seed(orig).intInRange(1, 254)}" // RFC 5737 TEST-NET-1, reserved for documentation
+        }
+        collect(NANP_PHONE) { orig ->
+            val rng = seed(orig)
+            // Office code 555 + line 0100-0199 is the block reserved for fictional use (NANPA).
+            "(${rng.intInRange(2, 9)}${rng.digits(2)}) 555-01${"%02d".format(rng.int(100))}"
         }
 
         // Splice non-overlapping replacements in one pass (earliest start wins; ties keep the longer match).
