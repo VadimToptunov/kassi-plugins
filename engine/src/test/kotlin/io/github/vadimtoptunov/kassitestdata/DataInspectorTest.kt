@@ -46,6 +46,14 @@ class DataInspectorTest {
     }
 
     @Test
+    fun `recognises Spanish DNI and NIE control letters`() {
+        assertTrue(passed("12345678Z", "ES DNI"))
+        assertFalse(passed("12345678A", "ES DNI"))
+        assertTrue(passed("X0000000T", "ES NIE"))
+        assertFalse(passed("X0000000A", "ES NIE"))
+    }
+
+    @Test
     fun `validates a US ABA routing number against published routing numbers`() {
         // External anchor: real published Federal Reserve routing numbers (Chase, FRB Boston, Wells Fargo).
         assertTrue(passed("021000021", "ABA routing"))

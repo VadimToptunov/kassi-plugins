@@ -528,4 +528,35 @@ object Checksums {
         if (last !in '0'..'9' && last != 'X') return false
         return isoMod11_2CheckChar(s.substring(0, 15)) == last
     }
+
+    // ---------------------------------------------------------------------
+    // Spanish DNI / NIE — a control LETTER chosen by (number mod 23) from the
+    // official published sequence. NIE maps its X/Y/Z prefix to 0/1/2 first.
+    // ---------------------------------------------------------------------
+
+    private const val ES_DNI_LETTERS = "TRWAGMYFPDXBNJZSQVHLCKE"
+
+    /** Spanish DNI control letter for an 8-digit number: the (number mod 23)-th letter of the published sequence. */
+    fun spanishDniLetter(eightDigitNumber: Long): Char = ES_DNI_LETTERS[(eightDigitNumber % 23).toInt()]
+
+    /** Validate a Spanish DNI: 8 digits + control letter (e.g. 12345678Z). */
+    fun isValidSpanishDni(value: String): Boolean {
+        val s = value.replace("-", "").replace(" ", "").uppercase()
+        if (s.length != 9) return false
+        if (!s.take(8).all { it in '0'..'9' }) return false
+        val letter = s[8]
+        if (letter !in 'A'..'Z') return false
+        return spanishDniLetter(s.take(8).toLong()) == letter
+    }
+
+    /** Validate a Spanish NIE: X/Y/Z + 7 digits + control letter; the prefix maps X→0, Y→1, Z→2 before the mod-23 letter. */
+    fun isValidSpanishNie(value: String): Boolean {
+        val s = value.replace("-", "").replace(" ", "").uppercase()
+        if (s.length != 9) return false
+        val prefix = when (s[0]) { 'X' -> 0; 'Y' -> 1; 'Z' -> 2; else -> return false }
+        if (!s.substring(1, 8).all { it in '0'..'9' }) return false
+        val letter = s[8]
+        if (letter !in 'A'..'Z') return false
+        return spanishDniLetter("$prefix${s.substring(1, 8)}".toLong()) == letter
+    }
 }
