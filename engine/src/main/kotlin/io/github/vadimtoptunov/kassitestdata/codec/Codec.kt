@@ -195,4 +195,49 @@ object Codec {
     /** Base64url (RFC 4648 §5): the URL/filename-safe alphabet (`-` and `_` for `+` and `/`). */
     fun base64UrlEncode(data: ByteArray): String = base64EncodeWith(BASE64URL, data)
     fun base64UrlDecode(s: String): ByteArray? = base64DecodeWith(BASE64URL, s)
+
+    // ---- Base45 (RFC 9285) — used by EU Digital COVID certificates and QR payloads --------------
+
+    private const val BASE45 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ \$%*+-./:"
+
+    /** Encode bytes as Base45 (RFC 9285): each byte pair → 3 chars (little-endian base-45), a lone byte → 2. */
+    fun base45Encode(data: ByteArray): String {
+        val sb = StringBuilder()
+        var i = 0
+        while (i + 1 < data.size) {
+            val n = ((data[i].toInt() and 0xff) shl 8) or (data[i + 1].toInt() and 0xff)
+            sb.append(BASE45[n % 45]).append(BASE45[(n / 45) % 45]).append(BASE45[n / 2025])
+            i += 2
+        }
+        if (i < data.size) {
+            val n = data[i].toInt() and 0xff
+            sb.append(BASE45[n % 45]).append(BASE45[n / 45])
+        }
+        return sb.toString()
+    }
+
+    /** Decode a Base45 string, or null on an out-of-alphabet char, a length ≡ 1 (mod 3), or an overflowing group. */
+    fun base45Decode(s: String): ByteArray? {
+        val idx = s.map { BASE45.indexOf(it) }
+        if (idx.any { it < 0 }) return null
+        val out = ByteArrayOutputStream()
+        var i = 0
+        while (i + 3 <= s.length) {
+            val v = idx[i] + idx[i + 1] * 45 + idx[i + 2] * 2025
+            if (v > 0xffff) return null
+            out.write((v ushr 8) and 0xff)
+            out.write(v and 0xff)
+            i += 3
+        }
+        when (s.length - i) {
+            0 -> {}
+            2 -> {
+                val v = idx[i] + idx[i + 1] * 45
+                if (v > 0xff) return null
+                out.write(v)
+            }
+            else -> return null // a trailing single character is not valid Base45
+        }
+        return out.toByteArray()
+    }
 }
