@@ -36,6 +36,20 @@ class CodecTest {
     }
 
     @Test
+    fun `Base45 matches the RFC 9285 test vectors`() {
+        // External anchor: RFC 9285 section 4.3 worked examples.
+        assertEquals("BB8", Codec.base45Encode("AB".toByteArray()))
+        assertEquals("%69 VD92EX0", Codec.base45Encode("Hello!!".toByteArray()))
+        assertEquals("UJCLQE7W581", Codec.base45Encode("base-45".toByteArray()))
+        assertEquals("QED8WEX0", Codec.base45Encode("ietf!".toByteArray()))
+        assertEquals("AB", String(Codec.base45Decode("BB8")!!))
+        assertEquals("Hello!!", String(Codec.base45Decode("%69 VD92EX0")!!))
+        assertEquals("ietf!", String(Codec.base45Decode("QED8WEX0")!!))
+        assertNull(Codec.base45Decode("GGW")) // group value 65535+ ... here out of range
+        assertNull(Codec.base45Decode("A"))   // length ≡ 1 (mod 3) is invalid
+    }
+
+    @Test
     fun `Base32hex matches the RFC 4648 test vectors`() {
         // External anchor: RFC 4648 section 10 (extended-hex alphabet).
         assertEquals("", Codec.base32HexEncode(ByteArray(0)))

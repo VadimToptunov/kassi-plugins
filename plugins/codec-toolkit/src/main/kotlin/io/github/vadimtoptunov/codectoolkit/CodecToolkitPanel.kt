@@ -56,6 +56,10 @@ class CodecToolkitPanel : JPanel(BorderLayout()) {
         BASE32HEX("Base32hex") {
             override fun decode(s: String) = Codec.base32HexDecode(s.trim())
             override fun encode(b: ByteArray) = Codec.base32HexEncode(b)
+        },
+        BASE45("Base45") {
+            override fun decode(s: String) = Codec.base45Decode(s.trim())
+            override fun encode(b: ByteArray) = Codec.base45Encode(b)
         };
 
         abstract fun decode(s: String): ByteArray?
