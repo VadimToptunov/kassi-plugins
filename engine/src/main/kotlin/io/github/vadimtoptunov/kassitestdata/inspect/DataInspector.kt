@@ -66,6 +66,11 @@ object DataInspector {
             results["US NPI — Luhn over 80840 prefix"] = Checksums.isValidNpi(compact)
         }
 
+        // IMO ship number — 7 digits, weighted mod-10 (shares the 7-char shape with SEDOL).
+        if (digitsOnly && compact.length == 7) {
+            results["IMO number — ship (weighted mod-10)"] = Checksums.isValidImoNumber(compact)
+        }
+
         // SEDOL — 7 chars (6-char base of digits/consonants + a weighted mod-10 check digit).
         if (compact.length == 7 && compact.last().isDigit() &&
             compact.take(6).all { it in '0'..'9' || it in "BCDFGHJKLMNPQRSTVWXYZ" }

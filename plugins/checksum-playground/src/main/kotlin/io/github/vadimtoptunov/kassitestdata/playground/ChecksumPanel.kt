@@ -121,6 +121,7 @@ class ChecksumPanel : JPanel(BorderLayout()) {
             "ORCID" to "0000-0002-1825-0097",
             "ES DNI" to "12345678Z",
             "ES NIE" to "X1234567L",
+            "IMO number" to "9074729",
         )
     }
 }
