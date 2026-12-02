@@ -10,6 +10,32 @@ import org.junit.jupiter.api.Test
 class CodecTest {
 
     @Test
+    fun `Base64 matches the RFC 4648 test vectors`() {
+        // External anchor: RFC 4648 section 10.
+        assertEquals("", Codec.base64Encode(ByteArray(0)))
+        assertEquals("Zg==", Codec.base64Encode("f".toByteArray()))
+        assertEquals("Zm8=", Codec.base64Encode("fo".toByteArray()))
+        assertEquals("Zm9v", Codec.base64Encode("foo".toByteArray()))
+        assertEquals("Zm9vYg==", Codec.base64Encode("foob".toByteArray()))
+        assertEquals("Zm9vYmE=", Codec.base64Encode("fooba".toByteArray()))
+        assertEquals("Zm9vYmFy", Codec.base64Encode("foobar".toByteArray()))
+        assertEquals("foobar", String(Codec.base64Decode("Zm9vYmFy")!!))
+        assertEquals("fooba", String(Codec.base64Decode("Zm9vYmE=")!!))
+        assertNull(Codec.base64Decode("****")) // '*' is not in the Base64 alphabet
+    }
+
+    @Test
+    fun `Base64url uses the URL-safe alphabet (RFC 4648 section 5)`() {
+        // The only difference from standard Base64 is index 62 -> '-' and 63 -> '_'.
+        assertEquals("____", Codec.base64UrlEncode(byteArrayOf(0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte())))
+        assertEquals("////", Codec.base64Encode(byteArrayOf(0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte())))
+        assertEquals("-wAA", Codec.base64UrlEncode(byteArrayOf(0xFB.toByte(), 0, 0)))
+        assertEquals("+wAA", Codec.base64Encode(byteArrayOf(0xFB.toByte(), 0, 0)))
+        assertArrayEquals(byteArrayOf(0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte()), Codec.base64UrlDecode("____"))
+        assertEquals("foobar", String(Codec.base64UrlDecode("Zm9vYmFy")!!))
+    }
+
+    @Test
     fun `Base32 matches the RFC 4648 test vectors`() {
         // External anchor: RFC 4648 section 10.
         assertEquals("", Codec.base32Encode(ByteArray(0)))

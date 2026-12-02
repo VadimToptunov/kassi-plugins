@@ -44,6 +44,14 @@ class CodecToolkitPanel : JPanel(BorderLayout()) {
         BASE32("Base32") {
             override fun decode(s: String) = Codec.base32Decode(s.trim())
             override fun encode(b: ByteArray) = Codec.base32Encode(b)
+        },
+        BASE64("Base64") {
+            override fun decode(s: String) = Codec.base64Decode(s.trim())
+            override fun encode(b: ByteArray) = Codec.base64Encode(b)
+        },
+        BASE64URL("Base64url") {
+            override fun decode(s: String) = Codec.base64UrlDecode(s.trim())
+            override fun encode(b: ByteArray) = Codec.base64UrlEncode(b)
         };
 
         abstract fun decode(s: String): ByteArray?
