@@ -54,6 +54,12 @@ class DataInspectorTest {
     }
 
     @Test
+    fun `recognises an IMO ship number`() {
+        assertTrue(passed("9074729", "IMO number"))
+        assertFalse(passed("9074728", "IMO number"))
+    }
+
+    @Test
     fun `validates a US ABA routing number against published routing numbers`() {
         // External anchor: real published Federal Reserve routing numbers (Chase, FRB Boston, Wells Fargo).
         assertTrue(passed("021000021", "ABA routing"))

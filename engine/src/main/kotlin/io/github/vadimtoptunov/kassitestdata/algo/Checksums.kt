@@ -559,4 +559,20 @@ object Checksums {
         if (letter !in 'A'..'Z') return false
         return spanishDniLetter("$prefix${s.substring(1, 8)}".toLong()) == letter
     }
+
+    // ---------------------------------------------------------------------
+    // IMO ship identification number — 7 digits; Σ(digit·weight, weights 7..2
+    // over the first six) mod 10 equals the seventh (check) digit.
+    // ---------------------------------------------------------------------
+
+    private val IMO_WEIGHTS = intArrayOf(7, 6, 5, 4, 3, 2)
+
+    /** Validate an IMO number (an optional "IMO" prefix and spaces are ignored): 7 digits, weighted mod-10. */
+    fun isValidImoNumber(value: String): Boolean {
+        val s = value.replace(" ", "").uppercase().removePrefix("IMO")
+        if (s.length != 7 || !s.all { it in '0'..'9' }) return false
+        var sum = 0
+        for (i in 0 until 6) sum += (s[i] - '0') * IMO_WEIGHTS[i]
+        return sum % 10 == (s[6] - '0')
+    }
 }

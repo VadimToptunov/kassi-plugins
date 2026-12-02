@@ -60,6 +60,17 @@ class ChecksumsTest {
     }
 
     @Test
+    fun `IMO ship number (weighted mod-10, published examples)`() {
+        // External anchors: Wikipedia's IMO-number worked example 9074729, and the
+        // RMS Queen Mary 2 (IMO 9241061).
+        assertTrue(Checksums.isValidImoNumber("9074729"))
+        assertTrue(Checksums.isValidImoNumber("IMO 9074729")) // prefix/space tolerated
+        assertTrue(Checksums.isValidImoNumber("9241061"))
+        assertFalse(Checksums.isValidImoNumber("9074728")) // wrong check digit
+        assertFalse(Checksums.isValidImoNumber("907472"))  // wrong length
+    }
+
+    @Test
     fun `CUSIP reference (published securities)`() {
         // External anchor: Wikipedia's worked CUSIP list — Apple 037833100, Microsoft 594918104,
         // Cisco 17275R102 (letter in the base).
