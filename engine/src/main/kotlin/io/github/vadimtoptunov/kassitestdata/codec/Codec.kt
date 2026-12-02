@@ -139,4 +139,50 @@ object Codec {
             ((Character.digit(clean[it * 2], 16) shl 4) + Character.digit(clean[it * 2 + 1], 16)).toByte()
         }
     }
+
+    // ---- Base64 (RFC 4648 §4) and Base64url (§5) -----------------------------------------------
+
+    private const val BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    private const val BASE64URL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+
+    private fun base64EncodeWith(alphabet: String, data: ByteArray): String {
+        val sb = StringBuilder()
+        var i = 0
+        while (i < data.size) {
+            val b0 = data[i].toInt() and 0xff
+            val b1 = if (i + 1 < data.size) data[i + 1].toInt() and 0xff else 0
+            val b2 = if (i + 2 < data.size) data[i + 2].toInt() and 0xff else 0
+            val n = (b0 shl 16) or (b1 shl 8) or b2
+            sb.append(alphabet[(n ushr 18) and 0x3f])
+            sb.append(alphabet[(n ushr 12) and 0x3f])
+            sb.append(if (i + 1 < data.size) alphabet[(n ushr 6) and 0x3f] else '=')
+            sb.append(if (i + 2 < data.size) alphabet[n and 0x3f] else '=')
+            i += 3
+        }
+        return sb.toString()
+    }
+
+    private fun base64DecodeWith(alphabet: String, s: String): ByteArray? {
+        val clean = s.filterNot { it == '\n' || it == '\r' || it == ' ' || it == '\t' }.trimEnd('=')
+        if (clean.any { alphabet.indexOf(it) < 0 }) return null
+        val out = java.io.ByteArrayOutputStream()
+        var buffer = 0
+        var bits = 0
+        for (c in clean) {
+            buffer = (buffer shl 6) or alphabet.indexOf(c)
+            bits += 6
+            if (bits >= 8) {
+                bits -= 8
+                out.write((buffer ushr bits) and 0xff)
+            }
+        }
+        return out.toByteArray()
+    }
+
+    fun base64Encode(data: ByteArray): String = base64EncodeWith(BASE64, data)
+    fun base64Decode(s: String): ByteArray? = base64DecodeWith(BASE64, s)
+
+    /** Base64url (RFC 4648 §5): the URL/filename-safe alphabet (`-` and `_` for `+` and `/`). */
+    fun base64UrlEncode(data: ByteArray): String = base64EncodeWith(BASE64URL, data)
+    fun base64UrlDecode(s: String): ByteArray? = base64DecodeWith(BASE64URL, s)
 }
