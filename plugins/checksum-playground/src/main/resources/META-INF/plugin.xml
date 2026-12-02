@@ -31,6 +31,7 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <h3>1.16.0</h3><ul><li>New check: <b>ORCID</b> researcher iD and <b>ISNI</b> — the 16-character identifier validated with the <b>ISO 7064 MOD 11-2</b> check character (a digit, or <code>X</code> for the value 10), e.g. <code>0000-0002-1825-0097</code>. A loadable valid example is included.</li></ul>
     <h3>1.15.0</h3><ul><li>Asks once for a Marketplace review after you have used the plugin for a while — a plain, dismissable notification with "Don't ask again". Nothing else changes.</li></ul>
     <h3>1.14.0</h3><ul><li>Three new security / provider checks: <b>CUSIP</b> (North-American security, "double add double"), <b>SEDOL</b> (London Stock Exchange, weighted mod-10) and <b>US NPI</b> (National Provider Identifier, Luhn over the 80840 prefix) — each with a loadable valid example.</li></ul>
     <h3>1.13.0</h3><ul><li>New check: <b>ISSN</b> (ISO 3297) — the serial-publication number's 8-char mod-11 check (7 digits + a check character that may be <code>X</code>), with a loadable valid example.</li></ul>
