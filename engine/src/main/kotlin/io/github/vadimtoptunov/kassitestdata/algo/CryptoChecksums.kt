@@ -112,7 +112,8 @@ object CryptoChecksums {
 
     // ------------------------------------------------------------------ Ethereum EIP-55
 
-    private fun toEip55(hexNo0x: String): String {
+    /** Apply the EIP-55 mixed-case checksum to a 40-char (no `0x`) hex address. */
+    fun toEip55(hexNo0x: String): String {
         val lower = hexNo0x.lowercase()
         val hash = keccak256(lower.toByteArray(Charsets.US_ASCII))
         return buildString {

@@ -1,6 +1,7 @@
 package io.github.vadimtoptunov.kassitestdata
 
 import io.github.vadimtoptunov.kassitestdata.algo.Checksums
+import io.github.vadimtoptunov.kassitestdata.algo.CryptoChecksums
 import io.github.vadimtoptunov.kassitestdata.generators.BankAccountGenerator
 import io.github.vadimtoptunov.kassitestdata.core.Country
 import io.github.vadimtoptunov.kassitestdata.core.Rng
@@ -31,6 +32,20 @@ class PiiAnonymizerTest {
         assertTrue(Checksums.isLuhnValid(newPan), "replacement PAN must be Luhn-valid")
         val newIban = Regex("""\bDE\d{20}\b""").find(out.text)!!.value
         assertTrue(Checksums.isValidIbanMod97(newIban), "replacement IBAN must pass mod-97")
+    }
+
+    @Test
+    fun `masks crypto wallet addresses with valid-synthetic replacements`() {
+        val btc = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"             // Bitcoin genesis address (published)
+        val eth = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"     // EIP-55 reference example
+        val out = PiiAnonymizer.anonymize("send to $btc or $eth please")
+        assertEquals(2, out.count)
+        assertFalse(out.text.contains(btc))
+        assertFalse(out.text.contains(eth))
+        val newBtc = Regex("""[13][a-km-zA-HJ-NP-Z1-9]{25,34}""").find(out.text)!!.value
+        assertTrue(CryptoChecksums.isValidBase58Check(newBtc), "replacement BTC must pass Base58Check")
+        val newEth = Regex("""0x[0-9a-fA-F]{40}""").find(out.text)!!.value
+        assertTrue(CryptoChecksums.isValidEip55(newEth), "replacement ETH must be valid EIP-55")
     }
 
     @Test

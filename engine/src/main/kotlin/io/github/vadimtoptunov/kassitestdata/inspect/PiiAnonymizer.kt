@@ -1,6 +1,8 @@
 package io.github.vadimtoptunov.kassitestdata.inspect
 
 import io.github.vadimtoptunov.kassitestdata.algo.Checksums
+import io.github.vadimtoptunov.kassitestdata.algo.CryptoChecksums
+import io.github.vadimtoptunov.kassitestdata.codec.Codec
 import io.github.vadimtoptunov.kassitestdata.core.Country
 import io.github.vadimtoptunov.kassitestdata.core.Rng
 import io.github.vadimtoptunov.kassitestdata.data.IbanRegistry
@@ -27,6 +29,8 @@ object PiiAnonymizer {
     private val PAN = Regex("""(?<![\w.-])[0-9][0-9 -]{10,23}[0-9](?![\w.-])""")
     private val IBAN = Regex("""\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b""", RegexOption.IGNORE_CASE)
     private val SSN = Regex("""\b\d{3}-\d{2}-\d{4}\b""")
+    private val BTC_ADDRESS = Regex("""(?<![A-Za-z0-9])[13][a-km-zA-HJ-NP-Z1-9]{25,34}(?![A-Za-z0-9])""")
+    private val ETH_ADDRESS = Regex("""(?<![0-9A-Za-z])0x[0-9a-fA-F]{40}(?![0-9A-Za-z])""")
 
     fun anonymize(text: String): Result {
         val cache = HashMap<String, String>()
@@ -52,6 +56,17 @@ object PiiAnonymizer {
             CardGenerator.pan(CardGenerator.Network.VISA, seed(orig), valid = true)
         }
         collect(SSN) { UsSsnGenerator.generate(seed(it)) }
+        collect(BTC_ADDRESS) { orig ->
+            if (Codec.base58CheckDecode(orig) == null) return@collect null // only mask a checksum-valid address
+            val rng = seed(orig)
+            Codec.base58CheckEncode(ByteArray(21) { if (it == 0) 0 else rng.int(256).toByte() }) // 0x00 (P2PKH) + 20 bytes
+        }
+        collect(ETH_ADDRESS) { orig ->
+            if (!CryptoChecksums.isValidEip55(orig)) return@collect null // only a correctly EIP-55-checksummed address
+            val rng = seed(orig)
+            val hex = buildString { repeat(40) { append("0123456789abcdef"[rng.int(16)]) } }
+            "0x" + CryptoChecksums.toEip55(hex) // re-checksum so the replacement is itself valid EIP-55
+        }
 
         // Splice non-overlapping replacements in one pass (earliest start wins; ties keep the longer match).
         repls.sortWith(compareBy({ it.first.first }, { -it.first.last }))
