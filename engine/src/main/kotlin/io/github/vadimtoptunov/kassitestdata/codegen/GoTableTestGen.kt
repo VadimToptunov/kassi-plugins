@@ -24,6 +24,7 @@ object GoTableTestGen {
         ISBN10("ValidateISBN10", "isbn"),
         ISSN("ValidateISSN", "issn"),
         ISIN("ValidateISIN", "isin"),
+        EAN13("ValidateEAN13", "ean"),
     }
 
     // Countries whose national-ID scheme the engine validates (checksum-backed).
@@ -44,6 +45,15 @@ object GoTableTestGen {
         val expanded = buildString { for (c in first11) if (c in '0'..'9') append(c) else append(c - 'A' + 10) }
         val cd = Checksums.luhnCheckDigit(expanded)
         return first11 + (if (valid) cd else (cd + 1) % 10)
+    }
+
+    /** Build a 13-digit EAN-13/GTIN-13 with the GS1 alternating 1,3 mod-10 check digit; flips it when invalid. */
+    private fun ean13(rng: Rng, valid: Boolean): String {
+        val d = CharArray(12) { '0' + rng.int(10) }
+        var sum = 0
+        for (i in 0..11) sum += (d[i] - '0') * if (i % 2 == 0) 1 else 3
+        val cd = (10 - sum % 10) % 10
+        return String(d) + (if (valid) cd else (cd + 1) % 10)
     }
 
     /** Build a 17-char VIN with the engine's own position-9 check character; [valid]=false flips it. */
@@ -116,6 +126,12 @@ object GoTableTestGen {
             listOf(
                 Case("ISIN sample ${i + 1} valid", isin(Rng(seed + i), valid = true), true),
                 Case("ISIN sample ${i + 1} bad check digit", isin(Rng(seed + i), valid = false), false),
+            )
+        }
+        Kind.EAN13 -> (0 until 4).flatMap { i ->
+            listOf(
+                Case("EAN-13 sample ${i + 1} valid", ean13(Rng(seed + i), valid = true), true),
+                Case("EAN-13 sample ${i + 1} bad check digit", ean13(Rng(seed + i), valid = false), false),
             )
         }
     }

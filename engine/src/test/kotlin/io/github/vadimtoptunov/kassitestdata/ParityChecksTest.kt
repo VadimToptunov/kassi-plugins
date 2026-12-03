@@ -30,6 +30,8 @@ class ParityChecksTest {
         assertTrue(Checksums.isValidIsbn10("097522980X")) // 'X' check char
         assertFalse(Checksums.isValidIsbn10("0306406153"))
         assertTrue(Checksums.isValidEan13("9780306406157")) // ISBN-13 978-0-306-40615-7
+        assertTrue(Checksums.isValidEan13("4006381333931")) // standard published retail EAN-13 example
+        assertFalse(Checksums.isValidEan13("4006381333930")) // wrong check digit
     }
 
     @Test

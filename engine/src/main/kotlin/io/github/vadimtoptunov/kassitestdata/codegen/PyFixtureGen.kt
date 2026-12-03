@@ -16,6 +16,7 @@ object PyFixtureGen {
         GoTableTestGen.Kind.ISBN10 -> "validate_isbn10"
         GoTableTestGen.Kind.ISSN -> "validate_issn"
         GoTableTestGen.Kind.ISIN -> "validate_isin"
+        GoTableTestGen.Kind.EAN13 -> "validate_ean13"
     }
 
     /** A complete pytest parametrized validation test for [kind]. */
