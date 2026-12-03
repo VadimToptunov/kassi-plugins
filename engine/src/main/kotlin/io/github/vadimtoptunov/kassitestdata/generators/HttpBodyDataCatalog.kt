@@ -72,6 +72,9 @@ object HttpBodyDataCatalog {
         items += CatalogItem("ISIN", "ISIN (ISO 6166) · valid") { seed -> isin(Rng(seed), valid = true) }
         items += CatalogItem("ISIN", "ISIN (ISO 6166) · invalid (bad check digit)") { seed -> isin(Rng(seed), valid = false) }
 
+        items += CatalogItem("EAN-13", "EAN-13 / GTIN-13 · valid") { seed -> ean13(Rng(seed), valid = true) }
+        items += CatalogItem("EAN-13", "EAN-13 / GTIN-13 · invalid (bad check digit)") { seed -> ean13(Rng(seed), valid = false) }
+
         for (country in Country.entries.sortedBy { it.displayName }) {
             items += CatalogItem("Persona", "Persona JSON (${country.code}) · ${country.displayName}") { seed ->
                 personaJson(country, seed)
@@ -128,5 +131,14 @@ object HttpBodyDataCatalog {
         val expanded = buildString { for (ch in first11) if (ch in '0'..'9') append(ch) else append(ch - 'A' + 10) }
         val cd = Checksums.luhnCheckDigit(expanded)
         return first11 + (if (valid) cd else (cd + 1) % 10)
+    }
+
+    // EAN-13 / GTIN-13: 12 digits + GS1 alternating-1,3 mod-10 check digit; invalid flips it.
+    private fun ean13(rng: Rng, valid: Boolean): String {
+        val d = CharArray(12) { '0' + rng.int(10) }
+        var sum = 0
+        for (i in 0..11) sum += (d[i] - '0') * if (i % 2 == 0) 1 else 3
+        val cd = (10 - sum % 10) % 10
+        return String(d) + (if (valid) cd else (cd + 1) % 10)
     }
 }
