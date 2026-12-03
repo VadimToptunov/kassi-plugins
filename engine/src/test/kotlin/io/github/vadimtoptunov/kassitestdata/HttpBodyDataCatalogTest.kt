@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test
 
 class HttpBodyDataCatalogTest {
 
-    private val allowedGroups = setOf("IBAN", "Card", "BIC", "National ID", "VAT / Tax ID", "Persona", "Routing number", "Identifier", "ISIN", "EAN-13")
+    private val allowedGroups = setOf("IBAN", "Card", "BIC", "National ID", "VAT / Tax ID", "Persona", "Routing number", "Identifier", "ISIN", "EAN-13", "NPI")
 
     private fun jsonField(json: String, key: String): String {
         val match = Regex("\"$key\":\\s*\"([^\"]*)\"").find(json)
@@ -132,6 +132,17 @@ class HttpBodyDataCatalogTest {
             val value = item.produce(1L)
             if ("invalid" in item.label) assertFalse(Checksums.isValidEan13(value), "expected invalid EAN-13: ${item.label} -> $value")
             else assertTrue(Checksums.isValidEan13(value), "expected valid EAN-13: ${item.label} -> $value")
+        }
+    }
+
+    @Test
+    fun `NPI items pass or fail the 80840-prefixed Luhn exactly as labelled`() {
+        val items = HttpBodyDataCatalog.items().filter { it.group == "NPI" }
+        assertTrue(items.isNotEmpty(), "expected NPI items")
+        for (item in items) {
+            val value = item.produce(1L)
+            if ("invalid" in item.label) assertFalse(Checksums.isValidNpi(value), "expected invalid NPI: ${item.label} -> $value")
+            else assertTrue(Checksums.isValidNpi(value), "expected valid NPI: ${item.label} -> $value")
         }
     }
 

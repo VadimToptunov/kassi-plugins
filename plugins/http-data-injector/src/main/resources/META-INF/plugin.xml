@@ -18,6 +18,7 @@
       <li><b>VAT / Tax ID</b> — CY/DE/NL/GB VAT and AU ABN — checksum-valid (plus an invalid variant).</li>
       <li><b>ISIN</b> — ISO 6166 securities identifier, Luhn-valid over the letter-expanded body (plus an invalid variant).</li>
       <li><b>EAN-13</b> — GS1 / GTIN-13 barcode, mod-10 valid (plus an invalid variant).</li>
+      <li><b>NPI</b> — US National Provider Identifier, Luhn-valid over the 80840 prefix (plus an invalid variant).</li>
       <li><b>Persona</b> — a coherent identity (name, DOB, address, IBAN, BIC) as a ready-to-paste JSON object.</li>
       <li><b>Identifiers</b> — UUID v4/v7, ULID, NanoID for resource IDs and idempotency keys.</li>
     </ul>
@@ -35,6 +36,7 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <h3>1.7.0</h3><ul><li>New data type: <b>US NPI</b> (National Provider Identifier) — a 10-digit NPI with a valid Luhn check over the mandated 80840 prefix (plus an invalid variant for negative tests), insertable straight into a <code>.http</code> request body or header.</li></ul>
     <h3>1.6.0</h3><ul><li>New data type: <b>EAN-13 / GTIN-13</b> barcode — a 13-digit barcode with a valid GS1 mod-10 check digit (plus an invalid variant for negative tests), insertable straight into a <code>.http</code> request body or header.</li></ul>
     <h3>1.5.0</h3><ul><li>New data type: <b>ISIN</b> (ISO 6166 securities identifier) — a 12-char ISIN with a valid Luhn check over the letter-expanded body (plus an invalid variant for negative tests), insertable straight into a <code>.http</code> request body or header.</li></ul>
     <h3>1.4.0</h3><ul><li>Asks once for a Marketplace review after you have used the plugin for a while — a plain, dismissable notification with "Don't ask again". Nothing else changes.</li></ul>
