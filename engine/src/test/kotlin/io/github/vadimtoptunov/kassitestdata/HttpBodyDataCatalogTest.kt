@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test
 
 class HttpBodyDataCatalogTest {
 
-    private val allowedGroups = setOf("IBAN", "Card", "BIC", "National ID", "VAT / Tax ID", "Persona", "Routing number", "Identifier")
+    private val allowedGroups = setOf("IBAN", "Card", "BIC", "National ID", "VAT / Tax ID", "Persona", "Routing number", "Identifier", "ISIN")
 
     private fun jsonField(json: String, key: String): String {
         val match = Regex("\"$key\":\\s*\"([^\"]*)\"").find(json)
@@ -110,6 +110,17 @@ class HttpBodyDataCatalogTest {
             } else {
                 assertTrue(NationalIdGenerator.isValid(country, value), "expected valid: ${item.label} -> $value")
             }
+        }
+    }
+
+    @Test
+    fun `ISIN items pass or fail ISO 6166 exactly as labelled`() {
+        val items = HttpBodyDataCatalog.items().filter { it.group == "ISIN" }
+        assertTrue(items.isNotEmpty(), "expected ISIN items")
+        for (item in items) {
+            val value = item.produce(1L)
+            if ("invalid" in item.label) assertFalse(Checksums.isValidIsin(value), "expected invalid ISIN: ${item.label} -> $value")
+            else assertTrue(Checksums.isValidIsin(value), "expected valid ISIN: ${item.label} -> $value")
         }
     }
 

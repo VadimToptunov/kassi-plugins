@@ -1,5 +1,6 @@
 package io.github.vadimtoptunov.kassitestdata.generators
 
+import io.github.vadimtoptunov.kassitestdata.algo.Checksums
 import io.github.vadimtoptunov.kassitestdata.core.Country
 import io.github.vadimtoptunov.kassitestdata.core.PersonaGenerator
 import io.github.vadimtoptunov.kassitestdata.core.Rng
@@ -68,6 +69,9 @@ object HttpBodyDataCatalog {
             valid.dropLast(1) + ((valid.last() - '0' + 1) % 10) // wrong check digit
         }
 
+        items += CatalogItem("ISIN", "ISIN (ISO 6166) · valid") { seed -> isin(Rng(seed), valid = true) }
+        items += CatalogItem("ISIN", "ISIN (ISO 6166) · invalid (bad check digit)") { seed -> isin(Rng(seed), valid = false) }
+
         for (country in Country.entries.sortedBy { it.displayName }) {
             items += CatalogItem("Persona", "Persona JSON (${country.code}) · ${country.displayName}") { seed ->
                 personaJson(country, seed)
@@ -113,4 +117,16 @@ object HttpBodyDataCatalog {
     }
 
     private fun String.jsonEscaped(): String = replace("\\", "\\\\").replace("\"", "\\\"")
+
+    // ISO 6166 ISIN: 2-letter prefix + 9 alnum + Luhn check over the letter-expanded body; invalid flips it.
+    private const val ISIN_ALNUM = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    private fun isin(rng: Rng, valid: Boolean): String {
+        val first11 = buildString {
+            repeat(2) { append('A' + rng.int(26)) }
+            repeat(9) { append(ISIN_ALNUM[rng.int(ISIN_ALNUM.length)]) }
+        }
+        val expanded = buildString { for (ch in first11) if (ch in '0'..'9') append(ch) else append(ch - 'A' + 10) }
+        val cd = Checksums.luhnCheckDigit(expanded)
+        return first11 + (if (valid) cd else (cd + 1) % 10)
+    }
 }
