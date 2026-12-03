@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test
 
 class HttpBodyDataCatalogTest {
 
-    private val allowedGroups = setOf("IBAN", "Card", "BIC", "National ID", "VAT / Tax ID", "Persona", "Routing number", "Identifier", "ISIN")
+    private val allowedGroups = setOf("IBAN", "Card", "BIC", "National ID", "VAT / Tax ID", "Persona", "Routing number", "Identifier", "ISIN", "EAN-13")
 
     private fun jsonField(json: String, key: String): String {
         val match = Regex("\"$key\":\\s*\"([^\"]*)\"").find(json)
@@ -121,6 +121,17 @@ class HttpBodyDataCatalogTest {
             val value = item.produce(1L)
             if ("invalid" in item.label) assertFalse(Checksums.isValidIsin(value), "expected invalid ISIN: ${item.label} -> $value")
             else assertTrue(Checksums.isValidIsin(value), "expected valid ISIN: ${item.label} -> $value")
+        }
+    }
+
+    @Test
+    fun `EAN-13 items pass or fail GS1 mod-10 exactly as labelled`() {
+        val items = HttpBodyDataCatalog.items().filter { it.group == "EAN-13" }
+        assertTrue(items.isNotEmpty(), "expected EAN-13 items")
+        for (item in items) {
+            val value = item.produce(1L)
+            if ("invalid" in item.label) assertFalse(Checksums.isValidEan13(value), "expected invalid EAN-13: ${item.label} -> $value")
+            else assertTrue(Checksums.isValidEan13(value), "expected valid EAN-13: ${item.label} -> $value")
         }
     }
 
