@@ -51,6 +51,12 @@ class ParityChecksTest {
     }
 
     @Test
+    fun `NPI reference values`() {
+        assertTrue(Checksums.isValidNpi("1234567893"))  // CMS published example NPI (check digit 3)
+        assertFalse(Checksums.isValidNpi("1234567890")) // wrong check digit
+    }
+
+    @Test
     fun `JMBG reference value`() {
         assertTrue(Checksums.isValidJmbg("0101006500006")) // documented worked example, check digit 6
         assertFalse(Checksums.isValidJmbg("0101006500007"))
