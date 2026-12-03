@@ -42,6 +42,7 @@ object SqlSeeder {
         return when {
             c == "id" || c.endsWith("_id") -> (rowIndex + 1).toString()
             c.contains("isin") -> str(isinFor(persona))
+            c.contains("ean") || c.contains("gtin") || c.contains("barcode") -> str(ean13For(persona))
             c.contains("iban") || c.contains("account") -> str(persona.bankValue)
             c.contains("card") || c.contains("pan") -> str(cardFor(persona))
             c.contains("bic") || c.contains("swift") -> str(persona.bic)
@@ -70,6 +71,15 @@ object SqlSeeder {
         }
         val expanded = buildString { for (ch in first11) if (ch in '0'..'9') append(ch) else append(ch - 'A' + 10) }
         return first11 + Checksums.luhnCheckDigit(expanded)
+    }
+
+    // EAN-13 / GTIN-13: 12 digits + GS1 alternating-1,3 mod-10 check digit; passes Checksums.isValidEan13.
+    private fun ean13For(persona: Persona): String {
+        val rng = Rng(persona.bankValue.hashCode().toLong() * 31 + 2)
+        val d = CharArray(12) { '0' + rng.int(10) }
+        var sum = 0
+        for (i in 0..11) sum += (d[i] - '0') * if (i % 2 == 0) 1 else 3
+        return String(d) + ((10 - sum % 10) % 10)
     }
     private fun emailFor(persona: Persona, rowIndex: Int): String {
         val slug = persona.fullName.lowercase().replace(Regex("[^a-z0-9]+"), ".").trim('.')

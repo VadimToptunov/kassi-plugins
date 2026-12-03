@@ -50,4 +50,12 @@ class SqlSeederTest {
         assertEquals(4, isins.size, sql)
         for (isin in isins) assertTrue(Checksums.isValidIsin(isin), "isin column must pass isValidIsin: $isin")
     }
+
+    @Test
+    fun `an ean column is filled with spec-valid EAN-13 barcodes`() {
+        val sql = SqlSeeder.generateInserts("products", listOf("id", "ean"), 4)
+        val eans = Regex("'(\\d{13})'").findAll(sql).map { it.groupValues[1] }.toList()
+        assertEquals(4, eans.size, sql)
+        for (ean in eans) assertTrue(Checksums.isValidEan13(ean), "ean column must pass isValidEan13: $ean")
+    }
 }
