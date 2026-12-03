@@ -13,6 +13,7 @@ object PyFixtureGen {
         GoTableTestGen.Kind.CARD -> "validate_card"
         GoTableTestGen.Kind.NATIONAL_ID -> "validate_national_id"
         GoTableTestGen.Kind.VIN -> "validate_vin"
+        GoTableTestGen.Kind.ISBN10 -> "validate_isbn10"
     }
 
     /** A complete pytest parametrized validation test for [kind]. */

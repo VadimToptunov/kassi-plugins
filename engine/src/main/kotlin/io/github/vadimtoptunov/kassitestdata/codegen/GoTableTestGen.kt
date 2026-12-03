@@ -21,6 +21,7 @@ object GoTableTestGen {
         CARD("ValidateCard", "card"),
         NATIONAL_ID("ValidateNationalID", "id"),
         VIN("ValidateVIN", "vin"),
+        ISBN10("ValidateISBN10", "isbn"),
     }
 
     // Countries whose national-ID scheme the engine validates (checksum-backed).
@@ -35,6 +36,14 @@ object GoTableTestGen {
         b[8] = Checksums.vinCheckChar(String(b))
         if (!valid) b[8] = if (b[8] == '0') '1' else '0' // any char != the real check char → fails isValidVin
         return String(b)
+    }
+
+    /** Build a 10-char ISBN-10 with the engine's own mod-11 check character; [valid]=false flips it. */
+    private fun isbn10(rng: Rng, valid: Boolean): String {
+        val body = CharArray(9) { '0' + rng.int(10) }
+        val check = Checksums.isbn10CheckChar(String(body))
+        val last = if (valid) check else if (check == '0') '1' else '0' // any char != the real check → fails
+        return String(body) + last
     }
 
     /** One `{name, input, valid}` row of the generated table. */
@@ -64,6 +73,12 @@ object GoTableTestGen {
             listOf(
                 Case("VIN sample ${i + 1} valid", vin(Rng(seed + i), valid = true), true),
                 Case("VIN sample ${i + 1} bad check char", vin(Rng(seed + i), valid = false), false),
+            )
+        }
+        Kind.ISBN10 -> (0 until 4).flatMap { i ->
+            listOf(
+                Case("ISBN-10 sample ${i + 1} valid", isbn10(Rng(seed + i), valid = true), true),
+                Case("ISBN-10 sample ${i + 1} bad check char", isbn10(Rng(seed + i), valid = false), false),
             )
         }
     }
