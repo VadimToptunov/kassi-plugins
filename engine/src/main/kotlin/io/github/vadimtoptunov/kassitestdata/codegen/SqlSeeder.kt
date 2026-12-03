@@ -43,6 +43,7 @@ object SqlSeeder {
             c == "id" || c.endsWith("_id") -> (rowIndex + 1).toString()
             c.contains("isin") -> str(isinFor(persona))
             c.contains("ean") || c.contains("gtin") || c.contains("barcode") -> str(ean13For(persona))
+            c.contains("npi") -> str(npiFor(persona))
             c.contains("iban") || c.contains("account") -> str(persona.bankValue)
             c.contains("card") || c.contains("pan") -> str(cardFor(persona))
             c.contains("bic") || c.contains("swift") -> str(persona.bic)
@@ -80,6 +81,13 @@ object SqlSeeder {
         var sum = 0
         for (i in 0..11) sum += (d[i] - '0') * if (i % 2 == 0) 1 else 3
         return String(d) + ((10 - sum % 10) % 10)
+    }
+
+    // US NPI: 10 digits whose check digit is a Luhn over the mandated 80840 prefix; passes Checksums.isValidNpi.
+    private fun npiFor(persona: Persona): String {
+        val rng = Rng(persona.bankValue.hashCode().toLong() * 31 + 3)
+        val d = CharArray(9) { '0' + rng.int(10) }
+        return String(d) + Checksums.luhnCheckDigit("80840" + String(d))
     }
     private fun emailFor(persona: Persona, rowIndex: Int): String {
         val slug = persona.fullName.lowercase().replace(Regex("[^a-z0-9]+"), ".").trim('.')
