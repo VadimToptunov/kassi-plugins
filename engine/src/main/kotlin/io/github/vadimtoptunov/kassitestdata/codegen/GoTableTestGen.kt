@@ -25,6 +25,7 @@ object GoTableTestGen {
         ISSN("ValidateISSN", "issn"),
         ISIN("ValidateISIN", "isin"),
         EAN13("ValidateEAN13", "ean"),
+        NPI("ValidateNPI", "npi"),
     }
 
     // Countries whose national-ID scheme the engine validates (checksum-backed).
@@ -53,6 +54,13 @@ object GoTableTestGen {
         var sum = 0
         for (i in 0..11) sum += (d[i] - '0') * if (i % 2 == 0) 1 else 3
         val cd = (10 - sum % 10) % 10
+        return String(d) + (if (valid) cd else (cd + 1) % 10)
+    }
+
+    /** Build a 10-digit US NPI with a Luhn check over the mandated 80840 prefix; flips the check when invalid. */
+    private fun npi(rng: Rng, valid: Boolean): String {
+        val d = CharArray(9) { '0' + rng.int(10) }
+        val cd = Checksums.luhnCheckDigit("80840" + String(d))
         return String(d) + (if (valid) cd else (cd + 1) % 10)
     }
 
@@ -132,6 +140,12 @@ object GoTableTestGen {
             listOf(
                 Case("EAN-13 sample ${i + 1} valid", ean13(Rng(seed + i), valid = true), true),
                 Case("EAN-13 sample ${i + 1} bad check digit", ean13(Rng(seed + i), valid = false), false),
+            )
+        }
+        Kind.NPI -> (0 until 4).flatMap { i ->
+            listOf(
+                Case("NPI sample ${i + 1} valid", npi(Rng(seed + i), valid = true), true),
+                Case("NPI sample ${i + 1} bad check digit", npi(Rng(seed + i), valid = false), false),
             )
         }
     }

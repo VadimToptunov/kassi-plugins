@@ -20,6 +20,7 @@
       <li><b>ISSN</b> — ISO 3297 mod-11 valid (canonical NNNN-NNNC form), each with a wrong-check-char variant.</li>
       <li><b>ISIN</b> — ISO 6166 Luhn-valid (letter-expanded body), each with a wrong-check-digit variant.</li>
       <li><b>EAN-13</b> — GS1 mod-10 valid (alternating 1,3 weights), each with a wrong-check-digit variant.</li>
+      <li><b>NPI</b> — US National Provider Identifier, Luhn-valid over the 80840 prefix, each with a wrong-check-digit variant.</li>
     </ul>
     <p>Open it from <b>View ▸ Tool Windows ▸ pytest Fixtures</b>, pick a kind, <b>Generate</b>, then <b>Copy</b>
     the <code>@pytest.mark.parametrize</code> test into your package. Platform-only — installs in PyCharm and
@@ -32,6 +33,7 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <h3>1.5.0</h3><ul><li>New data kind: <b>NPI</b> (US National Provider Identifier). Generates a parametrized test whose rows are NPIs with a valid Luhn check digit over the mandated 80840 prefix plus wrong-check-digit variants, so your <code>validate_npi</code> is exercised with data that actually passes and edge cases that actually fail.</li></ul>
     <h3>1.4.0</h3><ul><li>New data kind: <b>EAN-13</b> (GS1 / GTIN-13 barcode). Generates a parametrized test whose rows are EAN-13s with a valid mod-10 check digit plus wrong-check-digit variants, so your <code>validate_ean13</code> is exercised with data that actually passes and edge cases that actually fail.</li></ul>
     <h3>1.3.0</h3><ul><li>Four new data kinds: <b>VIN</b> (ISO 3779), <b>ISBN-10</b> (ISO 2108), <b>ISSN</b> (ISO 3297) and <b>ISIN</b> (ISO 6166). Each generates a parametrized test whose rows carry a valid check character/digit plus wrong-check variants, so your validator is exercised with data that actually passes and edge cases that actually fail.</li></ul>
     <h3>1.2.0</h3><ul><li>Asks once for a Marketplace review after you have used the plugin for a while — a plain, dismissable notification with "Don't ask again". Nothing else changes.</li></ul>

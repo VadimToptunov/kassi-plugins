@@ -92,6 +92,16 @@ class GoTableTestGenTest {
     }
 
     @Test
+    fun `NPI cases are exactly as labelled (valid pass the 80840-prefixed Luhn, invalid fail)`() {
+        val cases = GoTableTestGen.cases(GoTableTestGen.Kind.NPI)
+        assertTrue(cases.size >= 8, "expected several NPI samples")
+        for (c in cases) {
+            if (c.valid) assertTrue(Checksums.isValidNpi(c.input), "valid NPI must pass isValidNpi: ${c.name} -> ${c.input}")
+            else assertFalse(Checksums.isValidNpi(c.input), "invalid NPI must fail isValidNpi: ${c.name} -> ${c.input}")
+        }
+    }
+
+    @Test
     fun `emits a compilable-looking Go table test`() {
         val go = GoTableTestGen.generate(GoTableTestGen.Kind.IBAN)
         assertTrue(go.startsWith("package validation_test"), go)
