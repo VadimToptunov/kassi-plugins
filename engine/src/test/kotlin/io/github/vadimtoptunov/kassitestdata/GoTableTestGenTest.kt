@@ -62,6 +62,16 @@ class GoTableTestGenTest {
     }
 
     @Test
+    fun `ISSN cases are exactly as labelled (valid pass mod-11, invalid fail)`() {
+        val cases = GoTableTestGen.cases(GoTableTestGen.Kind.ISSN)
+        assertTrue(cases.size >= 8, "expected several ISSN samples")
+        for (c in cases) {
+            if (c.valid) assertTrue(Checksums.isValidIssn(c.input), "valid ISSN must pass isValidIssn: ${c.name} -> ${c.input}")
+            else assertFalse(Checksums.isValidIssn(c.input), "invalid ISSN must fail isValidIssn: ${c.name} -> ${c.input}")
+        }
+    }
+
+    @Test
     fun `emits a compilable-looking Go table test`() {
         val go = GoTableTestGen.generate(GoTableTestGen.Kind.IBAN)
         assertTrue(go.startsWith("package validation_test"), go)
