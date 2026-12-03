@@ -1,5 +1,6 @@
 package io.github.vadimtoptunov.kassitestdata.codegen
 
+import io.github.vadimtoptunov.kassitestdata.algo.Checksums
 import io.github.vadimtoptunov.kassitestdata.core.Country
 import io.github.vadimtoptunov.kassitestdata.core.Rng
 import io.github.vadimtoptunov.kassitestdata.data.IbanRegistry
@@ -19,10 +20,22 @@ object GoTableTestGen {
         IBAN("ValidateIBAN", "iban"),
         CARD("ValidateCard", "card"),
         NATIONAL_ID("ValidateNationalID", "id"),
+        VIN("ValidateVIN", "vin"),
     }
 
     // Countries whose national-ID scheme the engine validates (checksum-backed).
     private val NATIONAL_ID_COUNTRIES = listOf(Country.NL, Country.DE, Country.AU, Country.GB, Country.CY)
+
+    // ISO 3779 VIN alphabet: digits + A–Z excluding I, O and Q (never used, to avoid 1/0 confusion).
+    private const val VIN_ALPHABET = "0123456789ABCDEFGHJKLMNPRSTUVWXYZ"
+
+    /** Build a 17-char VIN with the engine's own position-9 check character; [valid]=false flips it. */
+    private fun vin(rng: Rng, valid: Boolean): String {
+        val b = CharArray(17) { VIN_ALPHABET[rng.int(VIN_ALPHABET.length)] }
+        b[8] = Checksums.vinCheckChar(String(b))
+        if (!valid) b[8] = if (b[8] == '0') '1' else '0' // any char != the real check char → fails isValidVin
+        return String(b)
+    }
 
     /** One `{name, input, valid}` row of the generated table. */
     data class Case(val name: String, val input: String, val valid: Boolean)
@@ -45,6 +58,12 @@ object GoTableTestGen {
             listOf(
                 Case("${c.code} valid", NationalIdGenerator.generate(c, Rng(seed), valid = true), true),
                 Case("${c.code} invalid", NationalIdGenerator.generate(c, Rng(seed), valid = false), false),
+            )
+        }
+        Kind.VIN -> (0 until 4).flatMap { i ->
+            listOf(
+                Case("VIN sample ${i + 1} valid", vin(Rng(seed + i), valid = true), true),
+                Case("VIN sample ${i + 1} bad check char", vin(Rng(seed + i), valid = false), false),
             )
         }
     }
