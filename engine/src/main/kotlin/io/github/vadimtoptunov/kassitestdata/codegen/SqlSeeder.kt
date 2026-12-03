@@ -1,5 +1,6 @@
 package io.github.vadimtoptunov.kassitestdata.codegen
 
+import io.github.vadimtoptunov.kassitestdata.algo.Checksums
 import io.github.vadimtoptunov.kassitestdata.core.Country
 import io.github.vadimtoptunov.kassitestdata.core.Persona
 import io.github.vadimtoptunov.kassitestdata.core.PersonaGenerator
@@ -40,6 +41,7 @@ object SqlSeeder {
         val c = column.lowercase()
         return when {
             c == "id" || c.endsWith("_id") -> (rowIndex + 1).toString()
+            c.contains("isin") -> str(isinFor(persona))
             c.contains("iban") || c.contains("account") -> str(persona.bankValue)
             c.contains("card") || c.contains("pan") -> str(cardFor(persona))
             c.contains("bic") || c.contains("swift") -> str(persona.bic)
@@ -56,6 +58,19 @@ object SqlSeeder {
     // The persona carries an IBAN + BIC but no card, so derive a Luhn-valid card deterministically from it.
     private fun cardFor(persona: Persona): String =
         CardGenerator.pan(CardGenerator.Network.VISA, Rng(persona.bankValue.hashCode().toLong()), valid = true)
+
+    // ISO 6166 ISIN: 2-letter prefix + 9 alnum + Luhn check over the letter-expanded body. Derived
+    // deterministically from the persona so the column is stable; the value passes Checksums.isValidIsin.
+    private const val ISIN_ALNUM = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    private fun isinFor(persona: Persona): String {
+        val rng = Rng(persona.bankValue.hashCode().toLong() * 31 + 1)
+        val first11 = buildString {
+            repeat(2) { append('A' + rng.int(26)) }
+            repeat(9) { append(ISIN_ALNUM[rng.int(ISIN_ALNUM.length)]) }
+        }
+        val expanded = buildString { for (ch in first11) if (ch in '0'..'9') append(ch) else append(ch - 'A' + 10) }
+        return first11 + Checksums.luhnCheckDigit(expanded)
+    }
     private fun emailFor(persona: Persona, rowIndex: Int): String {
         val slug = persona.fullName.lowercase().replace(Regex("[^a-z0-9]+"), ".").trim('.')
         return "$slug$rowIndex@example.com" // example.com is RFC 2606 reserved
