@@ -58,4 +58,12 @@ class SqlSeederTest {
         assertEquals(4, eans.size, sql)
         for (ean in eans) assertTrue(Checksums.isValidEan13(ean), "ean column must pass isValidEan13: $ean")
     }
+
+    @Test
+    fun `an npi column is filled with spec-valid US NPIs`() {
+        val sql = SqlSeeder.generateInserts("providers", listOf("id", "npi"), 4)
+        val npis = Regex("'(\\d{10})'").findAll(sql).map { it.groupValues[1] }.toList()
+        assertEquals(4, npis.size, sql)
+        for (npi in npis) assertTrue(Checksums.isValidNpi(npi), "npi column must pass isValidNpi: $npi")
+    }
 }
