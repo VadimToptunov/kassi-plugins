@@ -75,6 +75,9 @@ object HttpBodyDataCatalog {
         items += CatalogItem("EAN-13", "EAN-13 / GTIN-13 · valid") { seed -> ean13(Rng(seed), valid = true) }
         items += CatalogItem("EAN-13", "EAN-13 / GTIN-13 · invalid (bad check digit)") { seed -> ean13(Rng(seed), valid = false) }
 
+        items += CatalogItem("NPI", "US NPI (National Provider Identifier) · valid") { seed -> npi(Rng(seed), valid = true) }
+        items += CatalogItem("NPI", "US NPI (National Provider Identifier) · invalid (bad check digit)") { seed -> npi(Rng(seed), valid = false) }
+
         for (country in Country.entries.sortedBy { it.displayName }) {
             items += CatalogItem("Persona", "Persona JSON (${country.code}) · ${country.displayName}") { seed ->
                 personaJson(country, seed)
@@ -139,6 +142,13 @@ object HttpBodyDataCatalog {
         var sum = 0
         for (i in 0..11) sum += (d[i] - '0') * if (i % 2 == 0) 1 else 3
         val cd = (10 - sum % 10) % 10
+        return String(d) + (if (valid) cd else (cd + 1) % 10)
+    }
+
+    // US NPI: 10 digits whose check digit is a Luhn over the mandated 80840 prefix; invalid flips it.
+    private fun npi(rng: Rng, valid: Boolean): String {
+        val d = CharArray(9) { '0' + rng.int(10) }
+        val cd = Checksums.luhnCheckDigit("80840" + String(d))
         return String(d) + (if (valid) cd else (cd + 1) % 10)
     }
 }
