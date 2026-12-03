@@ -33,6 +33,14 @@ class ParityChecksTest {
     }
 
     @Test
+    fun `ISSN reference values`() {
+        assertTrue(Checksums.isValidIssn("0317-8471"))  // ISO 3297 / Wikipedia worked example, check digit 1
+        assertTrue(Checksums.isValidIssn("2434-561X"))  // real assigned ISSN with an 'X' check character
+        assertTrue(Checksums.isValidIssn("0028-0836"))  // Nature, check digit 6
+        assertFalse(Checksums.isValidIssn("0317-8470")) // wrong check digit
+    }
+
+    @Test
     fun `JMBG reference value`() {
         assertTrue(Checksums.isValidJmbg("0101006500006")) // documented worked example, check digit 6
         assertFalse(Checksums.isValidJmbg("0101006500007"))

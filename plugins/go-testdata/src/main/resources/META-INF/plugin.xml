@@ -17,6 +17,7 @@
       <li><b>National ID</b> — checksum-valid (NL/DE/AU/GB/CY), each with an invalid variant.</li>
       <li><b>VIN</b> — ISO 3779 valid (position-9 check character), each with a wrong-check-char variant.</li>
       <li><b>ISBN-10</b> — ISO 2108 mod-11 valid, each with a wrong-check-char variant.</li>
+      <li><b>ISSN</b> — ISO 3297 mod-11 valid (canonical NNNN-NNNC form), each with a wrong-check-char variant.</li>
     </ul>
     <p>Open it from <b>View ▸ Tool Windows ▸ Go Test Data</b>, pick a kind, <b>Generate</b>, then <b>Copy</b>
     the <code>[]struct{}</code> table test into your package. Platform-only — installs in GoLand and every
@@ -29,6 +30,7 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <h3>1.5.0</h3><ul><li>New data kind: <b>ISSN</b> (ISO 3297 serial number). Generates a table-driven test whose rows are ISSNs in the canonical <code>NNNN-NNNC</code> form with a valid mod-11 check character (digit or <code>X</code>) plus wrong-check-char variants, so your <code>ValidateISSN</code> is exercised with data that actually passes and edge cases that actually fail.</li></ul>
     <h3>1.4.0</h3><ul><li>New data kind: <b>ISBN-10</b> (ISO 2108 book number). Generates a table-driven test whose rows are ISBN-10s with a valid mod-11 check character (digit or <code>X</code>) plus wrong-check-char variants, so your <code>ValidateISBN10</code> is exercised with data that actually passes and edge cases that actually fail.</li></ul>
     <h3>1.3.0</h3><ul><li>New data kind: <b>VIN</b> (ISO 3779 vehicle identification number). Generates a table-driven test whose rows are VINs with a valid position-9 check character (transliteration + weighted mod-11) plus wrong-check-char variants, so your <code>ValidateVIN</code> is exercised with data that actually passes and edge cases that actually fail.</li></ul>
     <h3>1.2.0</h3><ul><li>Asks once for a Marketplace review after you have used the plugin for a while — a plain, dismissable notification with "Don't ask again". Nothing else changes.</li></ul>

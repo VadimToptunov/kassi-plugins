@@ -22,6 +22,7 @@ object GoTableTestGen {
         NATIONAL_ID("ValidateNationalID", "id"),
         VIN("ValidateVIN", "vin"),
         ISBN10("ValidateISBN10", "isbn"),
+        ISSN("ValidateISSN", "issn"),
     }
 
     // Countries whose national-ID scheme the engine validates (checksum-backed).
@@ -44,6 +45,15 @@ object GoTableTestGen {
         val check = Checksums.isbn10CheckChar(String(body))
         val last = if (valid) check else if (check == '0') '1' else '0' // any char != the real check → fails
         return String(body) + last
+    }
+
+    /** Build a canonical NNNN-NNNC ISSN with the engine's own mod-11 check character; [valid]=false flips it. */
+    private fun issn(rng: Rng, valid: Boolean): String {
+        val body = CharArray(7) { '0' + rng.int(10) }
+        val check = Checksums.issnCheckChar(String(body))
+        val last = if (valid) check else if (check == '0') '1' else '0' // any char != the real check → fails
+        val s = String(body) + last
+        return s.substring(0, 4) + "-" + s.substring(4) // ISO 3297 hyphenated form
     }
 
     /** One `{name, input, valid}` row of the generated table. */
@@ -79,6 +89,12 @@ object GoTableTestGen {
             listOf(
                 Case("ISBN-10 sample ${i + 1} valid", isbn10(Rng(seed + i), valid = true), true),
                 Case("ISBN-10 sample ${i + 1} bad check char", isbn10(Rng(seed + i), valid = false), false),
+            )
+        }
+        Kind.ISSN -> (0 until 4).flatMap { i ->
+            listOf(
+                Case("ISSN sample ${i + 1} valid", issn(Rng(seed + i), valid = true), true),
+                Case("ISSN sample ${i + 1} bad check char", issn(Rng(seed + i), valid = false), false),
             )
         }
     }
