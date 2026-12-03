@@ -16,7 +16,9 @@
       <li><b>BIC/SWIFT</b> — structurally valid, per country.</li>
       <li><b>National ID</b> — NL BSN, DE ID card, AU TFN, GB NINo, CY ID — checksum-valid (plus an invalid variant).</li>
       <li><b>VAT / Tax ID</b> — CY/DE/NL/GB VAT and AU ABN — checksum-valid (plus an invalid variant).</li>
+      <li><b>ISIN</b> — ISO 6166 securities identifier, Luhn-valid over the letter-expanded body (plus an invalid variant).</li>
       <li><b>Persona</b> — a coherent identity (name, DOB, address, IBAN, BIC) as a ready-to-paste JSON object.</li>
+      <li><b>Identifiers</b> — UUID v4/v7, ULID, NanoID for resource IDs and idempotency keys.</li>
     </ul>
     <p>
     100% offline and algorithmic. Zero network, zero real PII — every value is synthetic test data
@@ -32,6 +34,7 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <h3>1.5.0</h3><ul><li>New data type: <b>ISIN</b> (ISO 6166 securities identifier) — a 12-char ISIN with a valid Luhn check over the letter-expanded body (plus an invalid variant for negative tests), insertable straight into a <code>.http</code> request body or header.</li></ul>
     <h3>1.4.0</h3><ul><li>Asks once for a Marketplace review after you have used the plugin for a while — a plain, dismissable notification with "Don't ask again". Nothing else changes.</li></ul>
     <h3>1.3.0</h3>
     <ul><li>New data types: opaque <b>identifiers</b> — <b>UUID v4</b>, <b>UUID v7</b>, <b>ULID</b> and <b>NanoID</b> — for resource IDs and idempotency keys, insertable straight into a <code>.http</code> request body or header.</li></ul>
