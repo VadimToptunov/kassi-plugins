@@ -42,4 +42,12 @@ class SqlSeederTest {
         val sql = SqlSeeder.generateInserts("t", listOf("widget_kind"), 1)
         assertTrue(sql.contains("'val_widget_kind_1'"), sql)
     }
+
+    @Test
+    fun `an isin column is filled with spec-valid ISO 6166 ISINs`() {
+        val sql = SqlSeeder.generateInserts("securities", listOf("id", "isin"), 4)
+        val isins = Regex("'([A-Z]{2}[A-Z0-9]{9}[0-9])'").findAll(sql).map { it.groupValues[1] }.toList()
+        assertEquals(4, isins.size, sql)
+        for (isin in isins) assertTrue(Checksums.isValidIsin(isin), "isin column must pass isValidIsin: $isin")
+    }
 }
