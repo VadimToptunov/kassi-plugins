@@ -41,6 +41,14 @@ class ParityChecksTest {
     }
 
     @Test
+    fun `ISIN reference values`() {
+        assertTrue(Checksums.isValidIsin("US0378331005"))  // Apple Inc. — canonical ISO 6166 published example
+        assertTrue(Checksums.isValidIsin("AU0000XVGZA3"))  // Treasury Corp Victoria — published example with letters in the body
+        assertTrue(Checksums.isValidIsin("GB0002634946"))  // BAE Systems
+        assertFalse(Checksums.isValidIsin("US0378331004")) // wrong check digit
+    }
+
+    @Test
     fun `JMBG reference value`() {
         assertTrue(Checksums.isValidJmbg("0101006500006")) // documented worked example, check digit 6
         assertFalse(Checksums.isValidJmbg("0101006500007"))

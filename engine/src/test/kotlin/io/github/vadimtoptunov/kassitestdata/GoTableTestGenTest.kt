@@ -72,6 +72,16 @@ class GoTableTestGenTest {
     }
 
     @Test
+    fun `ISIN cases are exactly as labelled (valid pass the Luhn check, invalid fail)`() {
+        val cases = GoTableTestGen.cases(GoTableTestGen.Kind.ISIN)
+        assertTrue(cases.size >= 8, "expected several ISIN samples")
+        for (c in cases) {
+            if (c.valid) assertTrue(Checksums.isValidIsin(c.input), "valid ISIN must pass isValidIsin: ${c.name} -> ${c.input}")
+            else assertFalse(Checksums.isValidIsin(c.input), "invalid ISIN must fail isValidIsin: ${c.name} -> ${c.input}")
+        }
+    }
+
+    @Test
     fun `emits a compilable-looking Go table test`() {
         val go = GoTableTestGen.generate(GoTableTestGen.Kind.IBAN)
         assertTrue(go.startsWith("package validation_test"), go)

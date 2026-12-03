@@ -23,6 +23,7 @@ object GoTableTestGen {
         VIN("ValidateVIN", "vin"),
         ISBN10("ValidateISBN10", "isbn"),
         ISSN("ValidateISSN", "issn"),
+        ISIN("ValidateISIN", "isin"),
     }
 
     // Countries whose national-ID scheme the engine validates (checksum-backed).
@@ -30,6 +31,20 @@ object GoTableTestGen {
 
     // ISO 3779 VIN alphabet: digits + A–Z excluding I, O and Q (never used, to avoid 1/0 confusion).
     private const val VIN_ALPHABET = "0123456789ABCDEFGHJKLMNPRSTUVWXYZ"
+
+    // ISIN body alphabet (positions 3–11): digits + all 26 letters.
+    private const val ALNUM = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+    /** Build a 12-char ISIN (2-letter prefix + 9 alnum + Luhn check over the letter-expanded body); flips the check when invalid. */
+    private fun isin(rng: Rng, valid: Boolean): String {
+        val first11 = buildString {
+            repeat(2) { append('A' + rng.int(26)) }
+            repeat(9) { append(ALNUM[rng.int(ALNUM.length)]) }
+        }
+        val expanded = buildString { for (c in first11) if (c in '0'..'9') append(c) else append(c - 'A' + 10) }
+        val cd = Checksums.luhnCheckDigit(expanded)
+        return first11 + (if (valid) cd else (cd + 1) % 10)
+    }
 
     /** Build a 17-char VIN with the engine's own position-9 check character; [valid]=false flips it. */
     private fun vin(rng: Rng, valid: Boolean): String {
@@ -95,6 +110,12 @@ object GoTableTestGen {
             listOf(
                 Case("ISSN sample ${i + 1} valid", issn(Rng(seed + i), valid = true), true),
                 Case("ISSN sample ${i + 1} bad check char", issn(Rng(seed + i), valid = false), false),
+            )
+        }
+        Kind.ISIN -> (0 until 4).flatMap { i ->
+            listOf(
+                Case("ISIN sample ${i + 1} valid", isin(Rng(seed + i), valid = true), true),
+                Case("ISIN sample ${i + 1} bad check digit", isin(Rng(seed + i), valid = false), false),
             )
         }
     }
