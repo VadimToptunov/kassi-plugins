@@ -101,12 +101,40 @@ class UuidToolkitPanel : JPanel(BorderLayout()) {
                 addActionListener { output.append(IdToolkit.typeId(typeIdPrefix.text.trim(), rng, System.currentTimeMillis()) + "\n") }
             })
         }
+        // Snowflake generation: compose a 64-bit ID from an epoch + datacenter/worker/sequence fields.
+        val sfEpoch = ComboBox(arrayOf("Twitter", "Discord"))
+        val sfDatacenter = JSpinner(SpinnerNumberModel(1, 0, 31, 1))
+        val sfWorker = JSpinner(SpinnerNumberModel(1, 0, 31, 1))
+        val sfSeq = JSpinner(SpinnerNumberModel(0, 0, 4095, 1))
+        val snowflakeRow = JPanel(FlowLayout(FlowLayout.LEFT, 6, 0)).apply {
+            add(JBLabel("Snowflake epoch:"))
+            add(sfEpoch)
+            add(JBLabel("dc:")); add(sfDatacenter)
+            add(JBLabel("worker:")); add(sfWorker)
+            add(JBLabel("seq:")); add(sfSeq)
+            add(JButton("Snowflake").apply {
+                addActionListener {
+                    val epoch = if (sfEpoch.item == "Discord") DISCORD_EPOCH_MS else TWITTER_EPOCH_MS
+                    repeat(count()) {
+                        val id = IdToolkit.snowflake(
+                            epoch,
+                            (sfDatacenter.value as Int).toLong(),
+                            (sfWorker.value as Int).toLong(),
+                            (sfSeq.value as Int).toLong(),
+                            System.currentTimeMillis(),
+                        )
+                        output.append("$id\n")
+                    }
+                }
+            })
+        }
         val controls = JPanel().apply {
             layout = BoxLayout(this, BoxLayout.Y_AXIS)
             add(buttons)
             add(bulkRow)
             add(nsRow)
             add(typeIdRow)
+            add(snowflakeRow)
         }
 
         val top = JPanel(BorderLayout(0, 4)).apply {

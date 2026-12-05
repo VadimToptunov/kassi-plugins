@@ -178,6 +178,25 @@ class IdToolkitTest {
     }
 
     @Test
+    fun `Snowflake compose is the inverse of the Discord-docs decode`() {
+        // Re-encoding the fields decoded from Discord's documented ID must reproduce that exact ID.
+        val epoch = 1420070400000L
+        val id = 175928847299117063L
+        val info = IdToolkit.snowflakeInfo(id, epoch)
+        assertEquals(
+            id,
+            IdToolkit.snowflake(epoch, info.datacenterId, info.workerId, info.sequence, info.timestampMillis),
+        )
+        // And a composed ID decodes back to the fields it was built from.
+        val built = IdToolkit.snowflake(epoch, 7, 3, 42, 1_700_000_000_000L)
+        val back = IdToolkit.snowflakeInfo(built, epoch)
+        assertEquals(1_700_000_000_000L, back.timestampMillis)
+        assertEquals(7L, back.datacenterId)
+        assertEquals(3L, back.workerId)
+        assertEquals(42L, back.sequence)
+    }
+
+    @Test
     fun `generators round-trip - embedded structure decodes back`() {
         val rng = Rng(2024L)
         val ts = 1_700_000_000_000L
