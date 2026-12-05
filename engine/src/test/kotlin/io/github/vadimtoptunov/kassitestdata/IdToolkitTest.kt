@@ -102,6 +102,33 @@ class IdToolkitTest {
     }
 
     @Test
+    fun `monotonic ULID increments the random component (ulid spec example)`() {
+        // The ulid/spec README's monotonic example, all at timestamp 150000, documents this chain:
+        //   000XAL6S41ACTAV9WEVGEMMVR8 -> ...R9 -> ...RA -> ...RB -> ...RC
+        // The 10-char timestamp prefix is preserved and the 80-bit random part is incremented by 1.
+        val rng = Rng(1L)
+        val spec = listOf(
+            "000XAL6S41ACTAV9WEVGEMMVR8",
+            "000XAL6S41ACTAV9WEVGEMMVR9",
+            "000XAL6S41ACTAV9WEVGEMMVRA",
+            "000XAL6S41ACTAV9WEVGEMMVRB",
+            "000XAL6S41ACTAV9WEVGEMMVRC",
+        )
+        for (i in 0 until spec.size - 1) {
+            // Same millisecond (150000) => keep timestamp, random + 1 => next published value.
+            assertEquals(spec[i + 1], IdToolkit.ulidMonotonic(spec[i], rng, 150000L))
+        }
+        // Carry across a boundary: a trailing 'Z' (31) rolls into the next char, never the timestamp.
+        assertEquals("000XAL6S41ACTAV9WEVGEMMVS0", IdToolkit.ulidMonotonic("000XAL6S41ACTAV9WEVGEMMVRZ", rng, 150000L))
+        // A newer millisecond emits a fresh ULID stamped with that newer time (not an increment),
+        // and it sorts strictly after the earlier one.
+        val base = IdToolkit.ulid(rng, 1_000L)
+        val newer = IdToolkit.ulidMonotonic(base, rng, 2_000L)
+        assertEquals(2_000L, IdToolkit.ulidTimestampMillis(newer))
+        assertTrue(newer > base)
+    }
+
+    @Test
     fun `TypeID decodes to the spec's published UUIDs (jetify-com typeid valid vectors)`() {
         // github.com/jetify-com/typeid — spec/valid.yml (canonical conformance vectors):
         //   valid-uuidv7:    prefix_01h455vb4pex5vsknk084sn02q -> 01890a5d-ac96-774b-bcce-b302099a8057
