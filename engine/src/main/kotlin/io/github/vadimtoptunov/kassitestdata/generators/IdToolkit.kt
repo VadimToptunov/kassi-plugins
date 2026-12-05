@@ -163,6 +163,33 @@ object IdToolkit {
         repeat(16) { append(CROCKFORD[rng.int(32)]) }
     }
 
+    /**
+     * Monotonic ULID (ulid/spec): when [unixMillis] is not newer than the millisecond embedded in
+     * [previous], keep that 48-bit timestamp and increment the 80-bit random component by one in its
+     * least-significant position (with carry) — guaranteeing a strictly greater, correctly sorting
+     * ULID for the same instant. When [unixMillis] is newer (or [previous] is not a ULID), emit a
+     * fresh random ULID at [unixMillis]. Throws if the random component overflows (per the spec,
+     * generation fails after >2^80 ULIDs in one millisecond).
+     */
+    fun ulidMonotonic(previous: String, rng: Rng, unixMillis: Long): String {
+        val prevTs = ulidTimestampMillis(previous)
+        if (prevTs == null || unixMillis > prevTs) return ulid(rng, unixMillis)
+        val s = previous.trim()
+        return s.substring(0, 10) + incrementCrockford(s.substring(10)) // same timestamp, random + 1
+    }
+
+    // +1 over a Crockford base32 string (least-significant char first), carrying across 'Z'→'0'.
+    private fun incrementCrockford(chars: String): String {
+        val vals = IntArray(chars.length) { crockfordValue(chars[it]) }
+        var i = vals.size - 1
+        while (i >= 0) {
+            if (vals[i] < 31) { vals[i]++; break }
+            vals[i] = 0; i--
+        }
+        if (i < 0) error("ULID random component overflow")
+        return String(CharArray(vals.size) { CROCKFORD[vals[it]] })
+    }
+
     // Crockford decode is case-insensitive and forgives the I/L→1, O→0 look-alikes.
     private fun crockfordValue(c: Char): Int = when (val u = c.uppercaseChar()) {
         'I', 'L' -> 1

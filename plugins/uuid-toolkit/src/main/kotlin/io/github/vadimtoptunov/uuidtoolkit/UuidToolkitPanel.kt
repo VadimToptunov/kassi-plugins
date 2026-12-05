@@ -30,6 +30,7 @@ import javax.swing.event.DocumentEvent
 class UuidToolkitPanel : JPanel(BorderLayout()) {
 
     private val rng = Rng() // unseeded: fresh values on each click
+    private var lastMonotonicUlid: String? = null // chains monotonic ULIDs across clicks
     private val output = JBTextArea(8, 40).apply { isEditable = false }
     private val inspectInput = JBTextField()
     private val inspectResult = JBLabel(" ")
@@ -64,6 +65,18 @@ class UuidToolkitPanel : JPanel(BorderLayout()) {
             add(uuidButton("Nil") { IdToolkit.NIL_UUID })
             add(uuidButton("Max") { IdToolkit.MAX_UUID })
             add(plainButton("ULID") { IdToolkit.ulid(rng, System.currentTimeMillis()) })
+            add(JButton("ULID (mono)").apply {
+                toolTipText = "Monotonic ULIDs: strictly increasing even within the same millisecond"
+                addActionListener {
+                    repeat(count()) {
+                        val prev = lastMonotonicUlid
+                        val next = if (prev == null) IdToolkit.ulid(rng, System.currentTimeMillis())
+                        else IdToolkit.ulidMonotonic(prev, rng, System.currentTimeMillis())
+                        lastMonotonicUlid = next
+                        output.append("$next\n")
+                    }
+                }
+            })
             add(plainButton("NanoID") { IdToolkit.nanoId(rng) })
         }
 
