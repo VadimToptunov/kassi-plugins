@@ -285,6 +285,18 @@ object IdToolkit {
 
     data class SnowflakeInfo(val timestampMillis: Long, val datacenterId: Long, val workerId: Long, val sequence: Long)
 
+    /**
+     * Compose a 64-bit Snowflake ID from its fields against a given epoch — the exact inverse of
+     * [snowflakeInfo]. Layout (Twitter/Discord): 41-bit ms-since-epoch << 22 | 5-bit datacenter << 17 |
+     * 5-bit worker << 12 | 12-bit sequence. The datacenter/worker (5 bits) and sequence (12 bits) are
+     * masked to their field widths.
+     */
+    fun snowflake(epochMillis: Long, datacenterId: Long, workerId: Long, sequence: Long, unixMillis: Long): Long =
+        ((unixMillis - epochMillis) shl 22) or
+            ((datacenterId and 0x1F) shl 17) or
+            ((workerId and 0x1F) shl 12) or
+            (sequence and 0xFFF)
+
     /** Decode a 64-bit Snowflake ID against a given epoch (Twitter 1288834974657, Discord 1420070400000, …). */
     fun snowflakeInfo(id: Long, epochMillis: Long): SnowflakeInfo =
         SnowflakeInfo(
