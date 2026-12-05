@@ -61,6 +61,8 @@ class UuidToolkitPanel : JPanel(BorderLayout()) {
             add(uuidButton("UUID v6") { IdToolkit.uuidV6(rng, System.currentTimeMillis()) })
             add(uuidButton("UUID v7") { IdToolkit.uuidV7(rng, System.currentTimeMillis()) })
             add(uuidButton("UUID v8") { IdToolkit.uuidV8(rng) })
+            add(uuidButton("Nil") { IdToolkit.NIL_UUID })
+            add(uuidButton("Max") { IdToolkit.MAX_UUID })
             add(plainButton("ULID") { IdToolkit.ulid(rng, System.currentTimeMillis()) })
             add(plainButton("NanoID") { IdToolkit.nanoId(rng) })
         }
@@ -172,6 +174,7 @@ class UuidToolkitPanel : JPanel(BorderLayout()) {
             snowflakeId != null || IdToolkit.isValidNanoId(text)
         inspectResult.foreground = if (ok) okColor else failColor
         inspectResult.text = when {
+            uuid?.special != null -> "${uuid.special} · reserved special form (RFC 9562)"
             uuid != null -> buildString {
                 append("UUID v${uuid.version} · variant ${uuid.variant}")
                 uuid.timestampMillis?.let { append(" · time ${Instant.ofEpochMilli(it)}") }
