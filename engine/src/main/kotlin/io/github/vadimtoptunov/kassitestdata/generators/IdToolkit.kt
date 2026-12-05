@@ -22,6 +22,12 @@ object IdToolkit {
             "${hex.substring(16, 20)}-${hex.substring(20, 32)}"
     }
 
+    /** The Nil UUID — all 128 bits zero (RFC 9562 §5.9). */
+    const val NIL_UUID = "00000000-0000-0000-0000-000000000000"
+
+    /** The Max UUID — all 128 bits one (RFC 9562 §5.10). */
+    const val MAX_UUID = "ffffffff-ffff-ffff-ffff-ffffffffffff"
+
     /** Random UUID version 4 (RFC 9562), variant 10xx. */
     fun uuidV4(rng: Rng): String {
         val b = randomBytes(rng, 16)
@@ -90,6 +96,8 @@ object IdToolkit {
         val timestampMillis: Long?,
         val node: Long? = null,
         val clockSeq: Int? = null,
+        /** Set for the two reserved special forms: the Nil UUID (§5.9) and the Max UUID (§5.10). */
+        val special: String? = null,
     )
 
     private val UUID_RE =
@@ -100,6 +108,12 @@ object IdToolkit {
         val s = value.trim()
         if (!UUID_RE.matches(s)) return null
         val hex = s.replace("-", "")
+        // The two reserved special UUIDs (RFC 9562 §5.9/§5.10) — all-zero and all-one — carry no version
+        // or variant meaning, so report them as such rather than reading the version/variant nibbles.
+        when {
+            hex.all { it == '0' } -> return UuidInfo(0, "—", null, special = "Nil UUID")
+            hex.all { it.lowercaseChar() == 'f' } -> return UuidInfo(15, "—", null, special = "Max UUID")
+        }
         val version = Character.digit(hex[12], 16)
         val variantNibble = Character.digit(hex[16], 16)
         val variant = when {

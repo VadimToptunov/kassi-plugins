@@ -36,6 +36,24 @@ class IdToolkitTest {
     }
 
     @Test
+    fun `Nil and Max UUID (RFC 9562 sections 5_9 and 5_10)`() {
+        // The two reserved special UUIDs, verbatim from RFC 9562.
+        assertEquals("00000000-0000-0000-0000-000000000000", IdToolkit.NIL_UUID)
+        assertEquals("ffffffff-ffff-ffff-ffff-ffffffffffff", IdToolkit.MAX_UUID)
+
+        val nil = IdToolkit.inspectUuid(IdToolkit.NIL_UUID)!!
+        assertEquals("Nil UUID", nil.special)
+        assertNull(nil.timestampMillis)
+
+        // The Max UUID is case-insensitive on input; it is still recognised in uppercase.
+        val max = IdToolkit.inspectUuid("FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF")!!
+        assertEquals("Max UUID", max.special)
+
+        // An ordinary UUID is not flagged as a special form.
+        assertNull(IdToolkit.inspectUuid("550e8400-e29b-41d4-a716-446655440000")!!.special)
+    }
+
+    @Test
     fun `UUID v6 reference (RFC 9562)`() {
         val v6 = IdToolkit.inspectUuid("1EC9414C-232A-6B00-B3C8-9E6BDECED846")!!
         assertEquals(6, v6.version)
